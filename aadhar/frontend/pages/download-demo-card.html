@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download Demo Aadhaar | UIDAI</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    .card-section { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; }
+    .aadhaar-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 10px; position: relative; min-height: 300px; }
+    .aadhaar-card .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid white; padding-bottom: 10px; }
+    .aadhaar-card .header h3 { font-size: 24px; margin: 0 0 5px 0; }
+    .aadhaar-card .content-area { display: flex; gap: 20px; }
+    .aadhaar-card .photo { width: 100px; height: 120px; background: #ddd; border: 2px solid white; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #666; }
+    .aadhaar-card .photo img { width: 100%; height: 100%; object-fit: cover; }
+    .aadhaar-card .details { flex: 1; }
+    .aadhaar-card .field { margin-bottom: 10px; }
+    .aadhaar-card .field label { font-size: 11px; opacity: 0.8; }
+    .aadhaar-card .field .value { font-size: 16px; font-weight: bold; }
+    .aadhaar-card .aadhaar-number { text-align: center; margin-top: 15px; padding-top: 15px; border-top: 2px solid white; font-size: 20px; letter-spacing: 3px; font-weight: bold; }
+    .demo-watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-size: 60px; opacity: 0.1; font-weight: bold; pointer-events: none; }
+    .btn-generate { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; font-size: 14px; }
+    .btn-download { width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; font-size: 14px; }
+    @media (max-width: 768px) { .card-section { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <div class="logo">
+        <img src="../logo.jpg" alt="UIDAI Logo">
+        <span>Unique Identification Authority of India</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="services">
+    <div class="container" style="max-width: 900px;">
+      <h2>Download Demo Aadhaar Card</h2>
+      <p style="text-align: center; color: #666; margin-bottom: 30px;">For educational/demo purposes only</p>
+
+      <div class="card-section">
+        <div>
+          <h3 style="margin-bottom: 20px;">Enter Details</h3>
+          <div class="form-group">
+            <label>Application/Enrollment ID (Optional)</label>
+            <input type="text" id="applicationId" placeholder="Enter ID to auto-fill">
+            <button onclick="fetchByApplicationId()" style="width: 100%; padding: 8px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 5px;">Fetch Details</button>
+          </div>
+          <hr style="margin: 20px 0;">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="name" placeholder="Enter full name">
+          </div>
+          <div class="form-group">
+            <label>Father's Name</label>
+            <input type="text" id="fatherName" placeholder="Enter father's name">
+          </div>
+          <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="date" id="dob">
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select id="gender">
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <textarea id="address" rows="3" placeholder="Enter address"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Aadhaar Number (12 digits)</label>
+            <input type="text" id="aadhaarNumber" placeholder="XXXX XXXX XXXX" maxlength="14">
+          </div>
+          <div class="form-group">
+            <label>Upload Photo</label>
+            <input type="file" id="photo" accept="image/*">
+          </div>
+          <button class="btn-generate" onclick="generateCard()">Generate Card</button>
+        </div>
+
+        <div>
+          <h3 style="margin-bottom: 20px;">Card Preview</h3>
+          <div id="cardPreview">
+            <div class="aadhaar-card">
+              <div class="demo-watermark">DEMO</div>
+              <div class="header">
+                <h3>आधार / AADHAAR</h3>
+                <p style="font-size: 12px; margin: 0;">Government of India</p>
+              </div>
+              <div class="content-area">
+                <div class="photo" id="photoPreview">Photo</div>
+                <div class="details">
+                  <div class="field">
+                    <label>Name</label>
+                    <div class="value" id="namePreview">-</div>
+                  </div>
+                  <div class="field">
+                    <label>Father's Name</label>
+                    <div class="value" id="fatherNamePreview">-</div>
+                  </div>
+                  <div class="field">
+                    <label>Date of Birth</label>
+                    <div class="value" id="dobPreview">-</div>
+                  </div>
+                  <div class="field">
+                    <label>Gender</label>
+                    <div class="value" id="genderPreview">-</div>
+                  </div>
+                  <div class="field">
+                    <label>Address</label>
+                    <div class="value" id="addressPreview">-</div>
+                  </div>
+                </div>
+              </div>
+              <div class="aadhaar-number" id="numberPreview">XXXX XXXX XXXX</div>
+            </div>
+          </div>
+          <button class="btn-download" onclick="downloadCard()">Download as PDF</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Unique Identification Authority of India. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Auto-load application data
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const autoLoad = urlParams.get('auto');
+      
+      if (autoLoad === 'true') {
+        const cardData = localStorage.getItem('aadhaarCardData');
+        if (cardData) {
+          const data = JSON.parse(cardData);
+          document.getElementById('name').value = data.name;
+          document.getElementById('fatherName').value = data.fatherName || '';
+          document.getElementById('dob').value = data.dob;
+          document.getElementById('gender').value = data.gender;
+          document.getElementById('address').value = data.address;
+          document.getElementById('aadhaarNumber').value = data.aadhaarNumber;
+          
+          setTimeout(() => {
+            generateCard();
+            alert('Your Aadhaar card has been generated! Review and download it.');
+          }, 500);
+          
+          localStorage.removeItem('aadhaarCardData');
+        }
+      }
+    });
+    
+    async function fetchByApplicationId() {
+      const appId = document.getElementById('applicationId').value.trim();
+      if (!appId) {
+        alert('Please enter Application/Enrollment ID');
+        return;
+      }
+      
+      try {
+        const res = await fetch('http://localhost:3000/api/aadhaar/status', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({enrollmentId: appId})
+        });
+        
+        const data = await res.json();
+        if (data.success) {
+          if (data.status !== 'Approved') {
+            alert(`Application status: ${data.status}\n\nCard download is only available for approved applications. Please wait for admin approval.`);
+            return;
+          }
+          document.getElementById('name').value = `${data.firstName} ${data.lastName}`;
+          document.getElementById('fatherName').value = data.fatherName || '';
+          document.getElementById('dob').value = data.dob ? data.dob.split('T')[0] : '';
+          document.getElementById('gender').value = data.gender;
+          document.getElementById('address').value = data.address;
+          document.getElementById('aadhaarNumber').value = appId;
+          
+          if (data.photoPath) {
+            fetch(`http://localhost:3000/${data.photoPath}`)
+              .then(res => res.blob())
+              .then(blob => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                  document.getElementById('photoPreview').innerHTML = '<img src="' + e.target.result + '">';
+                };
+                reader.readAsDataURL(blob);
+              });
+          }
+          
+          generateCard();
+          alert('Application found! Card generated.');
+        } else {
+          alert('Application not found');
+        }
+      } catch (error) {
+        alert('Error fetching application: ' + error.message);
+      }
+    }
+    
+    function generateCard() {
+      document.getElementById('namePreview').textContent = document.getElementById('name').value || '-';
+      document.getElementById('fatherNamePreview').textContent = document.getElementById('fatherName').value || '-';
+      document.getElementById('dobPreview').textContent = document.getElementById('dob').value || '-';
+      document.getElementById('genderPreview').textContent = document.getElementById('gender').value || '-';
+      document.getElementById('addressPreview').textContent = document.getElementById('address').value || '-';
+      document.getElementById('numberPreview').textContent = document.getElementById('aadhaarNumber').value || 'XXXX XXXX XXXX';
+      
+      const photoFile = document.getElementById('photo').files[0];
+      if (photoFile) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('photoPreview').innerHTML = '<img src="' + e.target.result + '">';
+        };
+        reader.readAsDataURL(photoFile);
+      }
+    }
+    
+    function downloadCard() {
+      const element = document.getElementById('cardPreview');
+      const opt = {
+        margin: 10,
+        filename: 'aadhaar-demo-card.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+  </script>
+</body>
+</html>

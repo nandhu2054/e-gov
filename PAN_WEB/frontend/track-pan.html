@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Track PAN Card | PAN Services</title>
+
+<style>
+/* RESET & BASE */
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #ffffff;
+
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    align-items: center;
+    padding: 12px 25px;
+    border-bottom: 2px solid #e5e5e5;
+}
+
+.logo {
+    font-weight: bold;
+    color: #2b2a6a;
+    font-size: 14px;
+}
+
+.title {
+    flex: 1;
+    text-align: center;
+    font-size: 34px;
+    font-weight: bold;
+    color: #2b2a6a;
+    text-shadow: 1px 1px #cfcfcf;
+}
+
+/* CONTAINER */
+.container {
+    width: 820px;
+    margin: auto;
+}
+
+/* CARD */
+.card {
+    background: #dff5f8;
+    padding: 45px 40px;
+    border-radius: 12px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+/* INPUT */
+.card input {
+    width: 360px;
+    padding: 10px;
+    font-size: 15px;
+    border: 2px solid #000;
+    border-radius: 4px;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* BUTTON */
+.search {
+    background: #2aa82a;
+    color: #fff;
+    border: none;
+    padding: 10px 32px;
+    font-size: 15px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* BACK LINK */
+.back {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.back a {
+    text-decoration: none;
+    font-weight: bold;
+    color: #333;
+}
+
+/* RESULT */
+#result {
+    margin-top: 25px;
+}
+
+/* FOOTER */
+.footer {
+    background: #2b2a6a;
+    color: #fff;
+    text-align: center;
+    padding: 12px;
+    font-size: 13px;
+    margin-top: auto;
+}
+</style>
+</head>
+
+<body>
+
+
+<!-- MAIN CONTENT -->
+<div class="container">
+    <div class="card">
+
+        <h2 style="color:#2b2a6a; margin-bottom:30px;">
+            Track Application
+        </h2>
+
+        <form id="trackForm">
+            <input
+                type="text"
+                id="appId"
+                placeholder="Enter Application ID"
+                required
+            >
+            <br>
+            <button type="submit" class="search">Track Status</button>
+        </form>
+
+        <div id="result"></div>
+
+    </div>
+
+    <div class="back">
+        <a href="index1.html">← Back to Home</a>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    Copyright © 2019 UTI Infrastructure Technology And Services Limited.
+    All rights reserved.
+</div>
+
+<!-- SCRIPT -->
+<script>
+// AI Agent Integration
+function loadAIAgentData() {
+    const aiData = localStorage.getItem('aiAgentData');
+    if (aiData) {
+        try {
+            const formData = JSON.parse(aiData);
+            if (formData.service === 'pan' && formData.action === 'track') {
+                if (formData.applicationId) {
+                    document.getElementById('appId').value = formData.applicationId;
+                    setTimeout(() => {
+                        if (confirm('Application ID filled. Track status?')) {
+                            document.getElementById('trackForm').dispatchEvent(new Event('submit'));
+                        }
+                    }, 1000);
+                }
+            }
+            localStorage.removeItem('aiAgentData');
+        } catch (error) {
+            console.error('Error loading AI Agent data:', error);
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadAIAgentData);
+
+document.getElementById("trackForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const applicationId = document.getElementById("appId").value;
+
+    const res = await fetch("http://localhost:5000/api/pan/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ applicationId })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+        document.getElementById("result").innerHTML = `
+            <div style="background:#e8f5e9; padding:15px; border-radius:6px; width:500px; margin:20px auto;">
+                <h3 style="color:#2e7d32;">Request Details</h3>
+                <p><strong>ID:</strong> ${data.id}</p>
+                <p><strong>Type:</strong> ${data.type === "CHANGE_REQUEST" ? "Change Request" : "PAN Application"}</p>
+                <p><strong>Name/PAN:</strong> ${data.applicantName}</p>
+                <p><strong>Status:</strong>
+                    <span style="background:#ffc107; padding:5px 10px; border-radius:3px; font-weight:bold;">
+                        ${data.status}
+                    </span>
+                </p>
+            </div>
+        `;
+    } else {
+        document.getElementById("result").innerHTML = `
+            <div style="background:#ffebee; padding:15px; border-radius:6px; width:500px; margin:20px auto; color:#c62828;">
+                <strong>❌ ${data.message || "Application not found"}</strong>
+            </div>
+        `;
+    }
+});
+</script>
+
+</body>
+</html>
+

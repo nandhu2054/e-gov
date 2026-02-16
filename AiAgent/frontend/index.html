@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Document Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h2>🤖 AI Document Assistant</h2>
+            <p>Your personal government services helper</p>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai-message">
+                <div class="avatar">🤖</div>
+                <div class="content">
+                    <p>Hello! I'm your AI assistant for government services.</p>
+                    <p>I can help you with:</p>
+                    <ul>
+                        <li>🆔 PAN Card services</li>
+                        <li>🏛️ Aadhaar Card services</li>
+                        <li>🗳️ Voter ID services</li>
+                    </ul>
+                    <p>Which service would you like help with today?</p>
+                    <div class="quick-buttons">
+                        <button onclick="selectService('pan')">PAN Card</button>
+                        <button onclick="selectService('aadhaar')">Aadhaar Card</button>
+                        <button onclick="selectService('voter')">Voter ID</button>
+                    </div>
+                    <p style="font-size: 12px; margin-top: 10px;">You can also type your questions below!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-input" id="chatInput">
+            <input type="text" id="userInput" placeholder="Type your response...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+        
+        <div class="file-input" id="fileInput" style="display:none;">
+            <input type="file" id="fileUpload" accept=".pdf,.jpg,.png">
+            <button onclick="uploadFile()">Upload Document</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .admin-container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+
+    .tab-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #ddd;
+    }
+
+    .tab-buttons button {
+      padding: 12px 20px;
+      border: none;
+      background-color: #f0f0f0;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      transition: all 0.3s;
+      border-radius: 5px 5px 0 0;
+    }
+
+    .tab-buttons button.active {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    thead {
+      background-color: #007bff;
+      color: white;
+    }
+
+    th {
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    tbody tr:hover {
+      background-color: #f5f5f5;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-badge.processing {
+      background-color: #ffc107;
+      color: #000;
+    }
+
+    .status-badge.approved {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .status-badge.rejected {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    .status-badge.pending {
+      background-color: #ff9800;
+      color: white;
+    }
+
+    .status-badge.processed {
+      background-color: #4caf50;
+      color: white;
+    }
+
+    .status-select {
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .action-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.3s;
+      margin-left: 5px;
+    }
+
+    .action-btn.update {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .action-btn.update:hover {
+      background-color: #0056b3;
+    }
+
+    .details-row {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <h3>Admin Dashboard</h3>
+  </div>
+</nav>
+
+<section class="admin-container">
+  <div class="tab-buttons">
+    <button class="tab-btn active" data-tab="applications">Aadhaar Applications</button>
+    <button class="tab-btn" data-tab="updates">Update Requests</button>
+  </div>
+
+  <!-- Applications Tab -->
+  <div id="applications" class="tab-content active">
+    <h2>Aadhaar Applications</h2>
+    <div id="applicationsLoading" class="loading">Loading applications...</div>
+    <div class="table-wrapper" id="applicationsTable" style="display: none;">
+      <table border="1">
+        <thead>
+          <tr>
+            <th>Enrollment ID</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Submitted Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="appTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Update Requests Tab -->
+  <div id="updates" class="tab-content">
+    <h2>Update Requests</h2>
+    <div id="updatesLoading" class="loading">Loading update requests...</div>
+    <div class="table-wrapper" id="updatesTable" style="display: none;">
+      <table border="1">
+        <thead>
+          <tr>
+            <th>Application ID</th>
+            <th>Request ID</th>
+            <th>Aadhaar/Enrollment</th>
+            <th>Update Type</th>
+            <th>Status</th>
+            <th>Submitted Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="updateTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  const API_BASE_URL = 'http://localhost:3000/api';
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tabName = btn.getAttribute('data-tab');
+      
+      // Remove active from all buttons and contents
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      
+      // Add active to clicked button and corresponding content
+      btn.classList.add('active');
+      document.getElementById(tabName).classList.add('active');
+    });
+  });
+
+  // Load and display all data
+  async function loadAdminData() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/aadhaar/admin/all`);
+      const data = await response.json();
+
+      if (data.success) {
+        displayApplications(data.applications);
+        displayUpdateRequests(data.updateRequests);
+      } else {
+        console.error('Failed to load data:', data.message);
+      }
+    } catch (error) {
+      console.error('Error loading data:', error);
+    }
+  }
+
+  // Display applications
+  function displayApplications(applications) {
+    const tbody = document.getElementById('appTableBody');
+    const loader = document.getElementById('applicationsLoading');
+    const table = document.getElementById('applicationsTable');
+
+    if (applications.length === 0) {
+      loader.innerHTML = '<div class="no-data">No applications found</div>';
+      return;
+    }
+
+    tbody.innerHTML = applications.map(app => `
+      <tr>
+        <td>${app.enrollmentId}</td>
+        <td>${app.firstName} ${app.lastName}</td>
+        <td>${app.phone}</td>
+        <td>
+          <span class="status-badge ${getStatusClass(app.status)}">${app.status}</span>
+        </td>
+        <td>${new Date(app.createdAt).toLocaleDateString()}</td>
+        <td>
+          <select class="status-select" onchange="updateApplicationStatus('${app._id}', this.value)">
+            <option value="">Change Status</option>
+            <option value="Under Processing">Under Processing</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </td>
+      </tr>
+      <tr class="details-row">
+        <td colspan="6">
+          <strong>Address:</strong> ${app.address} | 
+          <strong>DOB:</strong> ${new Date(app.dob).toLocaleDateString()} | 
+          <strong>Gender:</strong> ${app.gender}
+          ${app.aadhaarNumber ? ` | <strong>Aadhaar:</strong> ${app.aadhaarNumber}` : ''}
+        </td>
+      </tr>
+    `).join('');
+
+    loader.style.display = 'none';
+    table.style.display = 'block';
+  }
+
+  // Display update requests
+  function displayUpdateRequests(updateRequests) {
+    const tbody = document.getElementById('updateTableBody');
+    const loader = document.getElementById('updatesLoading');
+    const table = document.getElementById('updatesTable');
+
+    if (updateRequests.length === 0) {
+      loader.innerHTML = '<div class="no-data">No update requests found</div>';
+      return;
+    }
+
+    tbody.innerHTML = updateRequests.map(req => `
+      <tr>
+        <td>${req.applicationId || req._id}</td>
+        <td>${req._id.toString().substring(0, 8)}</td>
+        <td>${req.aadhaarNumber || 'N/A'}</td>
+        <td>${req.updateType || 'Other'}</td>
+        <td>
+          <span class="status-badge ${getUpdateStatusClass(req.status)}">${req.status}</span>
+        </td>
+        <td>${new Date(req.createdAt).toLocaleDateString()}</td>
+        <td>
+          <select class="status-select" onchange="updateRequestStatus('${req._id}', this.value)">
+            <option value="">Change Status</option>
+            <option value="Pending">Pending</option>
+            <option value="Processed">Processed</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </td>
+      </tr>
+      <tr class="details-row">
+        <td colspan="6">
+          <strong>Details:</strong> ${JSON.stringify(req.changes).substring(0, 150)}...
+        </td>
+      </tr>
+    `).join('');
+
+    loader.style.display = 'none';
+    table.style.display = 'block';
+  }
+
+  // Get status class for styling
+  function getStatusClass(status) {
+    const classMap = {
+      'Under Processing': 'processing',
+      'Approved': 'approved',
+      'Rejected': 'rejected'
+    };
+    return classMap[status] || 'processing';
+  }
+
+  function getUpdateStatusClass(status) {
+    const classMap = {
+      'Pending': 'pending',
+      'Processed': 'processed',
+      'Rejected': 'rejected'
+    };
+    return classMap[status] || 'pending';
+  }
+
+  // Update application status
+  async function updateApplicationStatus(appId, newStatus) {
+    if (!newStatus) return;
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/aadhaar/admin/application/${appId}/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status: newStatus })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert('Status updated successfully!');
+        loadAdminData(); // Reload data
+      } else {
+        alert('Failed to update status: ' + data.message);
+      }
+    } catch (error) {
+      console.error('Error updating status:', error);
+      alert('Error updating status');
+    }
+  }
+
+  // Update request status
+  async function updateRequestStatus(requestId, newStatus) {
+    if (!newStatus) return;
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/aadhaar/admin/update-request/${requestId}/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status: newStatus })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert('Status updated successfully!');
+        loadAdminData(); // Reload data
+      } else {
+        alert('Failed to update status: ' + data.message);
+      }
+    } catch (error) {
+      console.error('Error updating status:', error);
+      alert('Error updating status');
+    }
+  }
+
+  // Load data on page load
+  loadAdminData();
+</script>
+</body>
+</html>

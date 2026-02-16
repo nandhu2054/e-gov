@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PAN Admin Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    .header {
+      background: #3f3d9e;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      border-radius: 5px;
+      margin-bottom: 30px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background: #3f3d9e;
+      color: white;
+      font-weight: bold;
+    }
+    tr:hover {
+      background: #f9f9f9;
+    }
+    select {
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .type-tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .type-pan {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+    .type-change {
+      background: #fff3e0;
+      color: #f57c00;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: bold;
+      color: white;
+    }
+    .status-submitted {
+      background: #ffb74d;
+    }
+    .status-verified {
+      background: #64b5f6;
+    }
+    .status-approved {
+      background: #81c784;
+    }
+    .status-dispatched {
+      background: #a1887f;
+    }
+    .error {
+      background: #ffebee;
+      color: #c62828;
+      padding: 15px;
+      border-radius: 5px;
+      text-align: center;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #3f3d9e;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .back-link:hover {
+      background: #2b2a6a;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>PAN Admin Dashboard</h1>
+    <p>Manage PAN Applications and Change Requests</p>
+  </div>
+
+  <div class="container">
+    <table id="table">
+      <tr>
+        <th>Application ID</th>
+        <th>Type</th>
+        <th>Name/PAN</th>
+        <th>Current Status</th>
+        <th>Update Status</th>
+      </tr>
+    </table>
+    <div id="errorDiv"></div>
+    <a href="index1.html" class="back-link">← Back to Home</a>
+  </div>
+
+  <script>
+    function loadApplications() {
+      fetch("http://localhost:5000/api/pan/admin/applications")
+        .then(res => res.json())
+        .then(data => {
+          if (!Array.isArray(data)) {
+            throw new Error("Invalid data format");
+          }
+          
+          let html = ``;
+          
+          data.forEach(d => {
+            const displayId = d.type === "CHANGE_REQUEST" ? d._id : d.applicationId;
+            const displayName = d.applicantName || d.pan || "N/A";
+            const displayType = d.type === "CHANGE_REQUEST" ? "Change Request" : "PAN Application";
+            const typeClass = d.type === "CHANGE_REQUEST" ? "type-change" : "type-pan";
+            const statusClass = `status-${d.status.toLowerCase().replace(/_/g, '-')}`;
+            
+            html += `
+              <tr>
+                <td>${displayId}</td>
+                <td><span class="type-tag ${typeClass}">${displayType}</span></td>
+                <td>${displayName}</td>
+                <td><span class="status-badge ${statusClass}">${d.status}</span></td>
+                <td>
+                  <select onchange="updateStatus('${displayId}', this.value, '${d.type}')">
+                    <option value="">-- Select Status --</option>
+                    <option value="SUBMITTED" ${d.status=="SUBMITTED"?"selected":""}>SUBMITTED</option>
+                    <option value="VERIFIED" ${d.status=="VERIFIED"?"selected":""}>VERIFIED</option>
+                    <option value="APPROVED" ${d.status=="APPROVED"?"selected":""}>APPROVED</option>
+                    <option value="DISPATCHED" ${d.status=="DISPATCHED"?"selected":""}>DISPATCHED</option>
+                    <option value="UNDER PROCESS" ${d.status=="UNDER PROCESS"?"selected":""}>UNDER PROCESS</option>
+                    <option value="CORRECTION_SUBMITTED" ${d.status=="CORRECTION_SUBMITTED"?"selected":""}>CORRECTION_SUBMITTED</option>
+                  </select>
+                </td>
+              </tr>
+            `;
+          });
+          
+          document.getElementById("table").innerHTML = `
+            <tr>
+              <th>Request ID</th>
+              <th>Type</th>
+              <th>Name/PAN</th>
+              <th>Current Status</th>
+              <th>Update Status</th>
+            </tr>
+          ` + html;
+        })
+        .catch(err => {
+          console.error("Error:", err);
+          document.getElementById("errorDiv").innerHTML = `<div class="error">❌ Error loading data. Please try again.</div>`;
+        });
+    }
+
+    function updateStatus(id, status, type) {
+      if (!status) {
+        alert("Please select a status");
+        return;
+      }
+
+      fetch("http://localhost:5000/api/pan/admin/update-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ applicationId: id, status, type })
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert("✅ Status updated successfully!");
+        loadApplications();
+      })
+      .catch(err => {
+        console.error("Error:", err);
+        alert("❌ Error updating status");
+      });
+    }
+
+    // Load applications on page load
+    loadApplications();
+  </script>
+</body>
+</html>

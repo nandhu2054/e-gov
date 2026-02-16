@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>National Voter Services Portal</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Segoe UI, Arial;
+    background:#f4f6f9;
+    color:#2f3640;
+}
+
+header{
+    background:#0a3d62;
+    color:#fff;
+    padding:22px;
+    text-align:center;
+}
+
+.dashboard{
+    max-width:1100px;
+    margin:50px auto;
+    padding:0 20px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:30px;
+}
+
+.card{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 10px 24px rgba(0,0,0,.08);
+    cursor:pointer;
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 18px 40px rgba(0,0,0,.15);
+}
+
+.icon{font-size:42px}
+.card h3{margin:10px 0;color:#1e3799}
+.card p{font-size:14px;color:#555}
+
+.container{
+    max-width:950px;
+    margin:40px auto;
+    padding:0 20px;
+    display:none;
+}
+
+form{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 10px 24px rgba(0,0,0,.08);
+}
+
+.group{margin-top:16px}
+label{font-weight:600;font-size:14px}
+input,select,textarea{
+    width:100%;
+    padding:11px;
+    margin-top:6px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+.inline{display:flex;gap:10px}
+
+button{
+    margin-top:20px;
+    padding:13px;
+    border:none;
+    background:#1e3799;
+    color:white;
+    border-radius:6px;
+    font-size:15px;
+    cursor:pointer;
+    width:100%;
+}
+
+.back{
+    background:#636e72;
+    width:auto;
+    padding:8px 14px;
+}
+
+.status-box{
+    margin-top:20px;
+    padding:18px;
+    background:#eaf1ff;
+    border-left:5px solid #1e3799;
+    border-radius:6px;
+    display:none;
+}
+
+.info-box{
+    margin-top:15px;
+    padding:15px;
+    background:#d4edda;
+    border-left:5px solid #28a745;
+    border-radius:6px;
+    display:none;
+}
+
+.toast{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:#2ecc71;
+    color:white;
+    padding:12px 18px;
+    border-radius:6px;
+    display:none;
+}
+
+footer{
+    margin-top:60px;
+    background:#0a3d62;
+    color:white;
+    padding:14px;
+    text-align:center;
+    font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🗳️ National Voter Services Portal</h1>
+<p>Election Commission of India</p>
+</header>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="dashboard">
+    <div class="card" onclick="openPage('apply')">
+        <div class="icon">📝</div>
+        <h3>Apply for Voter ID</h3>
+        <p>New voter registration</p>
+    </div>
+
+    <div class="card" onclick="openPage('update')">
+        <div class="icon">✏️</div>
+        <h3>Update Voter Details</h3>
+        <p>Correction in voter data</p>
+    </div>
+
+    <div class="card" onclick="openPage('track')">
+        <div class="icon">🔍</div>
+        <h3>Track Application</h3>
+        <p>Check application status</p>
+    </div>
+
+    <div class="card" onclick="location.href='download-demo-card.html'">
+        <div class="icon">💾</div>
+        <h3>Download Demo Card</h3>
+        <p>Generate demo Voter ID</p>
+    </div>
+</div>
+
+<!-- APPLY -->
+<div id="apply" class="container">
+<button class="back" onclick="goHome()">⬅ Dashboard</button>
+
+<form id="applyForm" enctype="multipart/form-data">
+<div class="group"><label>Full Name</label><input name="name" required></div>
+<div class="group"><label>Date of Birth</label><input type="date" name="dob" required></div>
+
+<div class="group"><label>Gender</label>
+<select name="gender">
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+</div>
+
+<div class="group"><label>Father / Mother Name</label><input name="parentName" required></div>
+
+<div class="group"><label>Mobile Number</label><input name="mobile" required></div>
+<div class="group"><label>Email</label><input type="email" name="email"></div>
+<div class="group"><label>Address</label><textarea name="address"></textarea></div>
+<div class="group"><label>State</label><input name="state"></div>
+<div class="group"><label>District</label><input name="district"></div>
+<div class="group"><label>Pincode</label><input name="pincode"></div>
+<div class="group"><label>Upload Aadhaar</label><input type="file" name="aadhaar" required></div>
+
+<button type="submit">Submit Application 📤</button>
+</form>
+</div>
+
+<!-- UPDATE -->
+<div id="update" class="container">
+<button class="back" onclick="goHome()">⬅ Dashboard</button>
+
+<form id="updateForm">
+<div class="group"><label>Voter ID Number</label><input id="voterId" required></div>
+
+<div class="group">
+<label>Update Type</label>
+<select id="updateType">
+<option value="name">Name</option>
+<option value="address">Address</option>
+<option value="dob">Date of Birth</option>
+</select>
+</div>
+
+<div class="group"><label>Old Value</label><input id="oldValue" required></div>
+<div class="group"><label>New Value</label><input id="newValue" required></div>
+
+<button>Submit Update 🔄</button>
+</form>
+</div>
+
+<!-- TRACK -->
+<div id="track" class="container">
+<button class="back" onclick="goHome()">⬅ Dashboard</button>
+
+<form id="trackForm">
+<div class="group"><label>Application Number</label><input id="trackId" required placeholder="APP-XXXXXX-XXX"></div>
+<button type="submit">Check Status</button>
+</form>
+
+<div id="statusBox" class="status-box"></div>
+
+<div id="infoBox" class="info-box"></div>
+</div>
+
+<footer>
+© Election Commission of India | All Rights Reserved
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// AI Agent Integration with File Upload
+async function loadAIAgentData() {
+    const aiData = localStorage.getItem('aiAgentData');
+    if (aiData) {
+        try {
+            const formData = JSON.parse(aiData);
+            console.log('AI Agent Data:', formData);
+            
+            if (formData.service === 'voter') {
+                if (formData.action === 'apply') {
+                    openPage('apply');
+                    if (formData.name) document.querySelector('[name="name"]').value = formData.name;
+                    if (formData.dob) document.querySelector('[name="dob"]').value = formData.dob;
+                    if (formData.gender) document.querySelector('[name="gender"]').value = formData.gender;
+                    if (formData.parentName) document.querySelector('[name="parentName"]').value = formData.parentName;
+                    if (formData.mobile) document.querySelector('[name="mobile"]').value = formData.mobile;
+                    if (formData.email) document.querySelector('[name="email"]').value = formData.email;
+                    if (formData.address) document.querySelector('[name="address"]').value = formData.address;
+                    if (formData.state) document.querySelector('[name="state"]').value = formData.state;
+                    if (formData.district) document.querySelector('[name="district"]').value = formData.district;
+                    if (formData.pincode) document.querySelector('[name="pincode"]').value = formData.pincode;
+                    
+                    // Handle file upload if document was uploaded in AI
+                    if (formData.uploadedFile) {
+                        await handleFileUpload(formData.uploadedFile);
+                    }
+                    
+                    setTimeout(() => {
+                        if (confirm('All fields filled. Submit voter application?')) {
+                            document.getElementById('applyForm').dispatchEvent(new Event('submit'));
+                        }
+                    }, 2000);
+                } else if (formData.action === 'track') {
+                    openPage('track');
+                    if (formData.applicationId) {
+                        document.getElementById('trackId').value = formData.applicationId;
+                        setTimeout(() => {
+                            if (confirm('Application ID filled. Track status?')) {
+                                document.getElementById('trackForm').dispatchEvent(new Event('submit'));
+                            }
+                        }, 1000);
+                    }
+                } else if (formData.action === 'update') {
+                    openPage('update');
+                    if (formData.voterId) document.getElementById('voterId').value = formData.voterId;
+                    if (formData.updateType) document.getElementById('updateType').value = formData.updateType;
+                    if (formData.oldValue) document.getElementById('oldValue').value = formData.oldValue;
+                    if (formData.newValue) document.getElementById('newValue').value = formData.newValue;
+                    
+                    // Removed auto-submit to allow user to review pre-filled form
+                }
+            }
+            localStorage.removeItem('aiAgentData');
+        } catch (error) {
+            console.error('Error loading AI Agent data:', error);
+        }
+    }
+}
+
+async function handleFileUpload(uploadedFile) {
+    try {
+        const fileInput = document.querySelector('[name="aadhaar"]');
+        if (!fileInput || !uploadedFile) return;
+
+        // Get the file from AI agent server
+        const response = await fetch(`http://127.0.0.1:8000/uploads/${uploadedFile.filename}`);
+        if (!response.ok) return;
+
+        const blob = await response.blob();
+        const file = new File([blob], uploadedFile.filename, { type: blob.type });
+
+        // Create a new FileList with the file
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        fileInput.files = dataTransfer.files;
+
+        // Trigger change event
+        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+        
+        // Visual indication
+        fileInput.style.backgroundColor = '#e8f5e8';
+        
+        console.log('File uploaded to Voter form:', uploadedFile.filename);
+    } catch (error) {
+        console.error('Error uploading file to Voter form:', error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadAIAgentData();
+});
+
+document.addEventListener('DOMContentLoaded', loadAIAgentData);
+
+const API = "http://localhost:4000";
+
+/* NAVIGATION */
+function openPage(p){
+    dashboard.style.display="none";
+    document.querySelectorAll('.container').forEach(c=>c.style.display="none");
+    document.getElementById(p).style.display="block";
+}
+
+function goHome(){
+    document.querySelectorAll('.container').forEach(c=>c.style.display="none");
+    dashboard.style.display="grid";
+}
+
+/* APPLY FORM */
+document.getElementById("applyForm").addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const formData = new FormData(e.target);
+
+    try{
+        const res = await fetch(API + "/api/apply",{method:"POST",body:formData});
+        const data = await res.json();
+        if(res.ok){
+            showToast("Application Submitted Successfully 🎉");
+            showInfo(`Your Application ID: <strong>${data.applicationId}</strong><br>Save this ID to track your application.`);
+            localStorage.removeItem('aiAgentData');
+            e.target.reset();
+            setTimeout(goHome, 3000);
+        }else{
+            alert(data.error || "Submission failed");
+        }
+    }catch(err){
+        alert("Server not reachable");
+    }
+});
+
+/* UPDATE */
+document.getElementById("updateForm").addEventListener("submit", async (e)=>{
+    e.preventDefault();
+
+    const data={
+        voterId:voterId.value,
+        updateType:updateType.value,
+        oldValue:oldValue.value,
+        newValue:newValue.value
+    };
+
+    const res = await fetch(API+"/api/update",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(data)
+    });
+
+    if(res.ok){
+        const result = await res.json();
+        showToast("Update Request Submitted ✅");
+        showInfo(`Your Application ID: <strong>${result.applicationId}</strong>`);
+        localStorage.removeItem('aiAgentData');
+        setTimeout(goHome, 3000);
+    }else{
+        alert("Update failed");
+    }
+});
+
+/* TRACK */
+document.getElementById("track").addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const trackId = document.getElementById("trackId").value;
+    
+    try{
+        const res = await fetch(API + "/api/admin/track/" + trackId);
+        const data = await res.json();
+        
+        if(res.ok){
+            const statusBox = document.getElementById("statusBox");
+            statusBox.innerHTML = `
+                <strong>📌 Application Status</strong><br>
+                <strong>Application ID:</strong> ${data.applicationId}<br>
+                <strong>Name:</strong> ${data.name}<br>
+                <strong>Status:</strong> <span style="color: ${data.status === 'Approved' ? '#28a745' : data.status === 'Rejected' ? '#dc3545' : '#ffc107'}">${data.status}</span><br>
+                <strong>Mobile:</strong> ${data.mobile}<br>
+                <strong>Submitted:</strong> ${new Date(data.createdAt).toLocaleDateString()}
+            `;
+            statusBox.style.display = "block";
+            localStorage.removeItem('aiAgentData');
+        }else{
+            alert("Application not found");
+            document.getElementById("statusBox").style.display = "none";
+        }
+    }catch(err){
+        alert("Error tracking application");
+        console.error(err);
+    }
+});
+
+/* TOAST */
+function showToast(msg){
+    toast.innerText=msg;
+    toast.style.display="block";
+    setTimeout(()=>toast.style.display="none",3000);
+}
+
+function showInfo(msg){
+    infoBox.innerHTML=msg;
+    infoBox.style.display="block";
+}
+</script>
+
+</body>
+</html>

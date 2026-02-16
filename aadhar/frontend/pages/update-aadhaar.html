@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Update Aadhaar Details</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <!-- NAVBAR (Home-only) -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="logo">
+        <img src="../logo.jpg" alt="UIDAI Logo">
+        <span>Unique Identification Authority of India</span>
+      </div>
+
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+      </ul>
+    </div>
+  </nav>
+
+      <form id="updateForm">
+        <div class="form-group">
+          <label for="aadhaar">Aadhaar Number</label>
+          <input id="aadhaar" name="aadhaar" type="text" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" placeholder="123412341234" required />
+        </div>
+
+        <div class="form-group">
+          <label for="updateType">What would you like to update?</label>
+          <select id="updateType" name="updateType" required>
+            <option value="">Select update type</option>
+            <option value="name">Name</option>
+            <option value="address">Address</option>
+            <option value="dob">Date of Birth</option>
+            <option value="gender">Gender</option>
+            <option value="mobile">Mobile Number</option>
+            <option value="email">Email</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div id="field-fullname" class="form-group hidden">
+          <label for="fullname">Full Name</label>
+          <input id="fullname" name="fullname" type="text" placeholder="As per supporting document" />
+        </div>
+
+        <div id="field-dob" class="form-group hidden">
+          <label for="dob">Date of Birth</label>
+          <input id="dob" name="dob" type="date" />
+        </div>
+
+        <div id="field-gender" class="form-group hidden">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender">
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div id="field-address" class="form-group hidden">
+          <label for="address">Address</label>
+          <input id="address" name="address" type="text" placeholder="House no, street, locality" />
+        </div>
+
+        <div id="field-city" class="form-row hidden">
+          <div class="form-group">
+            <label for="city">City</label>
+            <input id="city" name="city" type="text" />
+          </div>
+          <div class="form-group">
+            <label for="state">State</label>
+            <input id="state" name="state" type="text" />
+          </div>
+        </div>
+
+        <div id="field-pincode-mobile" class="form-row hidden">
+          <div class="form-group">
+            <label for="pincode">PIN Code</label>
+            <input id="pincode" name="pincode" type="text" pattern="[0-9]{6}" maxlength="6" />
+          </div>
+          <div class="form-group">
+            <label for="mobile">Mobile Number</label>
+            <input id="mobile" name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" />
+          </div>
+        </div>
+
+        <div id="field-email" class="form-group hidden">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" />
+        </div>
+
+        <div id="field-other" class="form-group hidden">
+          <label for="otherDetails">Please describe the update</label>
+          <textarea id="otherDetails" name="otherDetails" rows="3" placeholder="Describe what you want to update"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="documents">Supporting Documents (PDF/JPG/PNG)</label>
+          <input id="documents" name="documents" type="file" accept="application/pdf,image/*" multiple />
+        </div>
+
+        <div style="text-align:center;margin-top:18px;">
+          <button type="submit" class="btn-primary">Submit Update Request</button>
+        </div>
+      </form>
+
+      <p style="font-size:12px;color:#666;margin-top:12px;text-align:center;">Note: This is a demo form. Server-side integration is required to process requests.</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Unique Identification Authority of India</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // AI Agent Integration
+      function loadAIAgentData() {
+        const aiData = localStorage.getItem('aiAgentData');
+        if (aiData) {
+          try {
+            const formData = JSON.parse(aiData);
+            if (formData.service === 'aadhaar' && formData.action === 'apply') {
+              // Pre-fill apply form
+              if (formData.firstName) document.getElementById('firstName').value = formData.firstName;
+              if (formData.lastName) document.getElementById('lastName').value = formData.lastName;
+              if (formData.dob) document.getElementById('dob').value = formData.dob;
+              if (formData.gender) document.getElementById('gender').value = formData.gender;
+              if (formData.phone) document.getElementById('phone').value = formData.phone;
+              if (formData.address) document.getElementById('address').value = formData.address;
+              
+              // Pre-fill document if available
+              if (formData.uploadedFile) {
+                const docInput = document.getElementById('proofDocument');
+                const indicator = document.createElement('div');
+                indicator.style.cssText = 'color: green; font-size: 12px; margin-top: 5px;';
+                indicator.textContent = `✓ Document ready: ${formData.uploadedFile.filename}`;
+                docInput.parentNode.appendChild(indicator);
+              }
+            } else if (formData.service === 'aadhaar' && formData.action === 'update') {
+              // Pre-fill update form
+              if (formData.aadhaarNumber) document.getElementById('aadhaar').value = formData.aadhaarNumber;
+              if (formData.updateType) {
+                document.getElementById('updateType').value = formData.updateType;
+                document.getElementById('updateType').dispatchEvent(new Event('change'));
+                
+                setTimeout(() => {
+                  if (formData.updateType === 'name' && formData.fullname) {
+                    document.getElementById('fullname').value = formData.fullname;
+                  } else if (formData.updateType === 'address') {
+                    if (formData.address) document.getElementById('address').value = formData.address;
+                    if (formData.city) document.getElementById('city').value = formData.city;
+                    if (formData.state) document.getElementById('state').value = formData.state;
+                    if (formData.pincode) document.getElementById('pincode').value = formData.pincode;
+                  } else if (formData.updateType === 'dob' && formData.dob) {
+                    document.getElementById('dob').value = formData.dob;
+                  } else if (formData.updateType === 'gender' && formData.gender) {
+                    document.getElementById('gender').value = formData.gender;
+                  } else if (formData.updateType === 'mobile' && formData.mobile) {
+                    document.getElementById('mobile').value = formData.mobile;
+                  } else if (formData.updateType === 'email' && formData.email) {
+                    document.getElementById('email').value = formData.email;
+                  } else if (formData.updateType === 'other' && formData.otherDetails) {
+                    document.getElementById('otherDetails').value = formData.otherDetails;
+                  }
+                }, 100);
+              }
+              
+              // Pre-fill document if available
+              if (formData.uploadedFile) {
+                const docInput = document.getElementById('documents');
+                const indicator = document.createElement('div');
+                indicator.style.cssText = 'color: green; font-size: 12px; margin-top: 5px;';
+                indicator.textContent = `✓ Document ready: ${formData.uploadedFile.filename}`;
+                docInput.parentNode.appendChild(indicator);
+              }
+            }
+            localStorage.removeItem('aiAgentData');
+          } catch (error) {
+            console.error('Error loading AI Agent data:', error);
+          }
+        }
+      }
+      
+      document.addEventListener('DOMContentLoaded', loadAIAgentData);
+      document.addEventListener('DOMContentLoaded', loadAIAgentData);
+      
+      const pick = id => document.getElementById(id);
+      const updateType = pick('updateType');
+      const mapping = {
+        name: ['field-fullname'],
+        address: ['field-address','field-city','field-pincode-mobile'],
+        dob: ['field-dob'],
+        gender: ['field-gender'],
+        mobile: ['field-pincode-mobile'],
+        email: ['field-email'],
+        other: ['field-other']
+      };
+
+      function hideAll() {
+        Object.values(mapping).flat().forEach(id => {
+          const el = pick(id);
+          if (el) el.classList.add('hidden');
+        });
+        // clear required attributes
+        ['fullname','dob','gender','address','city','state','pincode','mobile','email','otherDetails'].forEach(id => {
+          const el = pick(id);
+          if (el) el.required = false;
+        });
+      }
+
+      function show(ids) {
+        ids.forEach(id => {
+          const el = pick(id);
+          if (el) el.classList.remove('hidden');
+        });
+      }
+
+      function setRequiredFor(type) {
+        hideAll();
+        if (!type) return;
+        const ids = mapping[type] || [];
+        show(ids);
+        // set sensible required fields
+        if (type === 'name') pick('fullname').required = true;
+        if (type === 'dob') pick('dob').required = true;
+        if (type === 'gender') pick('gender').required = true;
+        if (type === 'address') {
+          pick('address').required = true;
+          pick('city').required = true;
+          pick('state').required = true;
+          pick('pincode').required = true;
+        }
+        if (type === 'mobile') pick('mobile').required = true;
+        if (type === 'email') pick('email').required = true;
+        if (type === 'other') pick('otherDetails').required = true;
+      }
+
+      updateType.addEventListener('change', function () {
+        setRequiredFor(this.value);
+      });
+
+      // initialize hidden state
+      hideAll();
+
+      document.getElementById('updateForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const formData = new FormData();
+        formData.append('aadhaar', pick('aadhaar').value.trim());
+        formData.append('updateType', pick('updateType').value);
+        formData.append('fullname', pick('fullname').value.trim());
+        formData.append('dob', pick('dob').value);
+        formData.append('gender', pick('gender').value);
+        formData.append('address', pick('address').value.trim());
+        formData.append('city', pick('city').value.trim());
+        formData.append('state', pick('state').value.trim());
+        formData.append('pincode', pick('pincode').value.trim());
+        formData.append('mobile', pick('mobile').value.trim());
+        formData.append('email', pick('email').value.trim());
+        formData.append('otherDetails', pick('otherDetails').value.trim());
+        
+        const documentFiles = pick('documents').files;
+        for (let i = 0; i < documentFiles.length; i++) {
+          formData.append('documents', documentFiles[i]);
+        }
+
+        try {
+          const res = await fetch('http://localhost:3000/api/aadhaar/update', {
+            method: 'POST',
+            body: formData
+          });
+
+          const data = await res.json();
+          if (res.ok) {
+            alert(data.message || 'Update request received');
+            this.reset();
+            hideAll();
+          } else {
+            alert(data.message || 'Failed to submit update request');
+          }
+        } catch (err) {
+          alert('Error connecting to server.');
+          console.error(err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Change / Correction in PAN Card</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background:#f4f6ff;
+  margin:0;
+}
+
+.header {
+  background:#3f3d9e;
+  color:#fff;
+  padding:15px;
+  text-align:center;
+  font-size:22px;
+}
+
+.box {
+  width:850px;
+  margin:30px auto;
+  background:#fff;
+  padding:30px;
+  border-radius:10px;
+  box-shadow:0 0 10px #ccc;
+}
+
+.row {
+  display:flex;
+  margin-bottom:15px;
+  align-items:center;
+}
+
+.row label {
+  width:280px;
+  font-size:14px;
+}
+
+.row input, .row select, .row textarea {
+  width:400px;
+  padding:8px;
+}
+
+.section-title {
+  margin:20px 0 10px;
+  font-weight:bold;
+  color:#3f3d9e;
+}
+
+.btn {
+  padding:10px 30px;
+  background:#3f3d9e;
+  color:#fff;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+.hidden {
+  display:none;
+}
+
+.back {
+  display:block;
+  text-align:center;
+  margin:20px;
+  font-weight:bold;
+  text-decoration:none;
+  color:#333;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">Change / Correction in PAN Card</div>
+
+<div class="box">
+<form id="correctionForm">
+
+  <div class="row">
+    <label>PAN Number *</label>
+    <input id="pan" required>
+  </div>
+
+  <div class="row">
+    <label>Correction Type *</label>
+    <select id="correctionType" onchange="handleChange()" required>
+      <option value="">Select</option>
+      <option value="name">Name Correction</option>
+      <option value="dob">Date of Birth</option>
+      <option value="address">Address</option>
+      <option value="signature">Signature</option>
+    </select>
+  </div>
+
+  <!-- NAME -->
+
+  <div id="nameSection" class="hidden">
+    <div class="section-title">Name Correction</div>
+
+```
+<div class="row">
+  <label>Old First Name</label>
+  <input id="oldFirstName">
+</div>
+
+<div class="row">
+  <label>Old Last Name</label>
+  <input id="oldLastName">
+</div>
+
+<div class="row">
+  <label>New First Name</label>
+  <input id="newFirstName">
+</div>
+
+<div class="row">
+  <label>New Last Name</label>
+  <input id="newLastName">
+</div>
+```
+
+  </div>
+
+  <!-- DOB -->
+
+  <div id="dobSection" class="hidden">
+    <div class="section-title">DOB Correction</div>
+
+```
+<div class="row">
+  <label>Old DOB</label>
+  <input id="oldDob" type="date">
+</div>
+
+<div class="row">
+  <label>New DOB</label>
+  <input id="newDob" type="date">
+</div>
+```
+
+  </div>
+
+  <!-- ADDRESS -->
+
+  <div id="addressSection" class="hidden">
+    <div class="section-title">Address Correction</div>
+
+```
+<div class="row">
+  <label>Old Address</label>
+  <textarea id="oldAddress"></textarea>
+</div>
+
+<div class="row">
+  <label>New Address</label>
+  <textarea id="newAddress"></textarea>
+</div>
+```
+
+  </div>
+
+  <!-- SIGNATURE -->
+
+  <div id="signatureSection" class="hidden">
+    <div class="section-title">Signature Correction</div>
+
+```
+<div class="row">
+  <label>Old Signature</label>
+  <input id="oldSignature">
+</div>
+
+<div class="row">
+  <label>New Signature</label>
+  <input id="newSignature">
+</div>
+```
+
+  </div>
+
+  <div class="row">
+    <label>Mobile *</label>
+    <input id="mobile" required>
+  </div>
+
+  <div class="row">
+    <label>Email *</label>
+    <input id="email" type="email" required>
+  </div>
+
+  <div class="row">
+    <label>Supporting Documents (PDF/JPG/PNG)</label>
+    <input type="file" id="documents" accept=".pdf,.jpg,.jpeg,.png" multiple>
+  </div>
+
+  <div style="text-align:center; margin-top:20px;">
+    <button class="btn" type="submit">Submit Correction</button>
+  </div>
+
+</form>
+</div>
+
+<a href="index1.html" class="back">← Back to Home</a>
+
+<script>
+// AI Agent Integration
+function loadAIAgentData() {
+    const aiData = localStorage.getItem('aiAgentData');
+    if (aiData) {
+        try {
+            const formData = JSON.parse(aiData);
+            if (formData.service === 'pan' && formData.action === 'update') {
+                if (formData.pan) document.getElementById('pan').value = formData.pan;
+                if (formData.correctionType) {
+                    document.getElementById('correctionType').value = formData.correctionType;
+                    handleChange(); // Show relevant section
+                    
+                    // Pre-fill the specific correction fields
+                    setTimeout(() => {
+                        if (formData.correctionType === 'name') {
+                            if (formData.oldFirstName) document.getElementById('oldFirstName').value = formData.oldFirstName;
+                            if (formData.oldLastName) document.getElementById('oldLastName').value = formData.oldLastName;
+                            if (formData.newFirstName) document.getElementById('newFirstName').value = formData.newFirstName;
+                            if (formData.newLastName) document.getElementById('newLastName').value = formData.newLastName;
+                        } else if (formData.correctionType === 'dob') {
+                            if (formData.oldDob) document.getElementById('oldDob').value = formData.oldDob;
+                            if (formData.newDob) document.getElementById('newDob').value = formData.newDob;
+                        } else if (formData.correctionType === 'address') {
+                            if (formData.oldAddress) document.getElementById('oldAddress').value = formData.oldAddress;
+                            if (formData.newAddress) document.getElementById('newAddress').value = formData.newAddress;
+                        } else if (formData.correctionType === 'signature') {
+                            if (formData.oldSignature) document.getElementById('oldSignature').value = formData.oldSignature;
+                            if (formData.newSignature) document.getElementById('newSignature').value = formData.newSignature;
+                        }
+                    }, 100);
+                }
+                if (formData.mobile) document.getElementById('mobile').value = formData.mobile;
+                if (formData.email) document.getElementById('email').value = formData.email;
+                
+                // Pre-fill document if available
+                if (formData.uploadedFile) {
+                    // Create a visual indicator that document is ready
+                    const docInput = document.getElementById('documents');
+                    
+                    // Create a fake file to show in the input
+                    fetch(`http://127.0.0.1:8000/uploads/${formData.uploadedFile.filename}`)
+                        .then(response => response.blob())
+                        .then(blob => {
+                            const file = new File([blob], formData.uploadedFile.filename, { type: blob.type });
+                            const dataTransfer = new DataTransfer();
+                            dataTransfer.items.add(file);
+                            docInput.files = dataTransfer.files;
+                        })
+                        .catch(() => {
+                            // Fallback: show indicator
+                            const indicator = document.createElement('div');
+                            indicator.style.cssText = 'color: green; font-size: 12px; margin-top: 5px;';
+                            indicator.textContent = `✓ Document ready: ${formData.uploadedFile.filename}`;
+                            docInput.parentNode.appendChild(indicator);
+                        });
+                }
+                
+                setTimeout(() => {
+                    if (confirm('Form is ready. Submit the correction request?')) {
+                        document.getElementById('correctionForm').dispatchEvent(new Event('submit'));
+                    }
+                }, 2000);
+            }
+            localStorage.removeItem('aiAgentData');
+        } catch (error) {
+            console.error('Error loading AI Agent data:', error);
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadAIAgentData);
+
+function hideAll() {
+  ["nameSection","dobSection","addressSection","signatureSection"]
+    .forEach(id => document.getElementById(id).classList.add("hidden"));
+}
+
+function handleChange() {
+  hideAll();
+  const type = document.getElementById("correctionType").value;
+  if(type) {
+    document.getElementById(type + "Section").classList.remove("hidden");
+  }
+}
+document.getElementById("correctionForm").onsubmit = async function(e) {
+  e.preventDefault();
+
+  const type = document.getElementById("correctionType").value;
+
+  const formData = new FormData();
+  formData.append('pan', document.getElementById("pan").value);
+  formData.append('changeType', type);
+  formData.append('mobile', document.getElementById("mobile").value);
+  formData.append('email', document.getElementById("email").value);
+
+  const data = {
+    oldData: {},
+    newData: {}
+  };
+
+  if(type === "name") {
+    data.oldData.firstName = document.getElementById("oldFirstName").value;
+    data.oldData.lastName = document.getElementById("oldLastName").value;
+    data.newData.firstName = document.getElementById("newFirstName").value;
+    data.newData.lastName = document.getElementById("newLastName").value;
+  }
+
+  if(type === "dob") {
+    data.oldData.dob = document.getElementById("oldDob").value;
+    data.newData.dob = document.getElementById("newDob").value;
+  }
+
+  if(type === "address") {
+    data.oldData.address = document.getElementById("oldAddress").value;
+    data.newData.address = document.getElementById("newAddress").value;
+  }
+
+  if(type === "signature") {
+    data.oldData.signature = document.getElementById("oldSignature").value;
+    data.newData.signature = document.getElementById("newSignature").value;
+  }
+
+  formData.append('oldData', JSON.stringify(data.oldData));
+  formData.append('newData', JSON.stringify(data.newData));
+  
+  const documentFiles = document.getElementById("documents").files;
+  for (let i = 0; i < documentFiles.length; i++) {
+    formData.append('documents', documentFiles[i]);
+  }
+
+  try {
+    const res = await fetch("http://localhost:5000/api/pan/correction", {
+      method: "POST",
+      body: formData
+    });
+
+    const result = await res.json();
+    alert("✅ Submitted Successfully!\nRequest ID: " + (result.requestId || result.applicationId));
+    document.getElementById("correctionForm").reset();
+
+  } catch (err) {
+    alert("❌ Error: Backend not reachable");
+  }
+};
+
+</script>
+
+</body>
+</html>

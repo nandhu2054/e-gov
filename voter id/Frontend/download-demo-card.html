@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Download Demo Voter ID Card</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI, Arial;background:#f4f6f9;color:#2f3640}
+header{background:#0a3d62;color:#fff;padding:22px;text-align:center}
+.card-section{display:grid;grid-template-columns:1fr 1fr;gap:30px;max-width:900px;margin:40px auto;padding:30px;background:white;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.form-group{margin-bottom:15px}
+.form-group label{display:block;margin-bottom:5px;font-weight:bold}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px}
+.btn-generate{width:100%;padding:12px;background:#28a745;color:white;border:none;border-radius:6px;cursor:pointer;margin-top:10px}
+.btn-download{width:100%;padding:12px;background:#007bff;color:white;border:none;border-radius:6px;cursor:pointer;margin-top:10px}
+.voter-card{background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%);color:white;padding:25px;border-radius:10px;position:relative;min-height:300px}
+.voter-card .header{text-align:center;margin-bottom:20px;border-bottom:2px solid white;padding-bottom:10px}
+.voter-card .header h3{font-size:22px;margin:0 0 5px 0}
+.voter-card .header p{font-size:12px;margin:0}
+.voter-card .content-area{display:flex;gap:20px}
+.voter-card .photo{width:95px;height:115px;background:#ddd;border:2px solid white;display:flex;align-items:center;justify-content:center;font-size:12px;color:#666}
+.voter-card .photo img{width:100%;height:100%;object-fit:cover}
+.voter-card .details{flex:1}
+.voter-card .field{margin-bottom:8px}
+.voter-card .field label{font-size:11px;opacity:0.8}
+.voter-card .field .value{font-size:15px;font-weight:bold}
+.voter-card .voter-id{text-align:center;margin-top:15px;padding-top:15px;border-top:2px solid white;font-size:20px;letter-spacing:2px;font-weight:bold}
+.demo-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-45deg);font-size:60px;opacity:0.1;font-weight:bold;pointer-events:none}
+footer{margin-top:60px;background:#0a3d62;color:white;padding:14px;text-align:center;font-size:13px}
+@media (max-width:768px){.card-section{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🗽️ Download Demo Voter ID Card</h1>
+<p>Election Commission of India</p>
+</header>
+
+<div class="card-section">
+  <div>
+    <h3>Enter Details</h3>
+    <div class="form-group">
+      <label>Application ID (Optional)</label>
+      <input type="text" id="applicationId" placeholder="Enter ID to auto-fill">
+      <button onclick="fetchByApplicationId()" style="width:100%;padding:8px;background:#007bff;color:white;border:none;border-radius:6px;cursor:pointer;margin-top:5px">Fetch Details</button>
+    </div>
+    <hr style="margin:20px 0">
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="name" placeholder="Enter full name">
+    </div>
+    <div class="form-group">
+      <label>Father's/Husband's Name</label>
+      <input type="text" id="relation" placeholder="Enter name">
+    </div>
+    <div class="form-group">
+      <label>Date of Birth</label>
+      <input type="date" id="dob">
+    </div>
+    <div class="form-group">
+      <label>Gender</label>
+      <select id="gender">
+        <option>Male</option>
+        <option>Female</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Address</label>
+      <textarea id="address" rows="3" placeholder="Enter address"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Voter ID Number</label>
+      <input type="text" id="voterId" placeholder="ABC1234567" maxlength="10">
+    </div>
+    <div class="form-group">
+      <label>Upload Photo</label>
+      <input type="file" id="photo" accept="image/*">
+    </div>
+    <button class="btn-generate" onclick="generateCard()">Generate Card</button>
+  </div>
+
+  <div>
+    <h3>Card Preview</h3>
+    <div id="cardPreview">
+      <div class="voter-card">
+        <div class="demo-watermark">DEMO</div>
+        <div class="header">
+          <h3>ELECTION COMMISSION OF INDIA</h3>
+          <p>Voter Identity Card</p>
+        </div>
+        <div class="content-area">
+          <div class="photo" id="photoPreview">Photo</div>
+          <div class="details">
+            <div class="field">
+              <label>Name</label>
+              <div class="value" id="namePreview">-</div>
+            </div>
+            <div class="field">
+              <label>Father's/Husband's Name</label>
+              <div class="value" id="relationPreview">-</div>
+            </div>
+            <div class="field">
+              <label>Date of Birth</label>
+              <div class="value" id="dobPreview">-</div>
+            </div>
+            <div class="field">
+              <label>Gender</label>
+              <div class="value" id="genderPreview">-</div>
+            </div>
+            <div class="field">
+              <label>Address</label>
+              <div class="value" id="addressPreview">-</div>
+            </div>
+          </div>
+        </div>
+        <div class="voter-id" id="voterIdPreview">ABC1234567</div>
+      </div>
+    </div>
+    <button class="btn-download" onclick="downloadCard()">Download as PDF</button>
+  </div>
+</div>
+
+<footer>
+© Election Commission of India | All Rights Reserved
+</footer>
+
+<script>
+async function fetchByApplicationId(){
+  const appId=document.getElementById('applicationId').value.trim();
+  if(!appId){
+    alert('Please enter Application ID');
+    return;
+  }
+  
+  try{
+    const res=await fetch('http://localhost:4000/api/admin/track/'+appId);
+    const data=await res.json();
+    if(res.ok){
+      if(data.status!=='Approved'){
+        alert('Application status: '+data.status+'\n\nCard download is only available for approved applications. Please wait for admin approval.');
+        return;
+      }
+      document.getElementById('name').value=data.name||'';
+      document.getElementById('relation').value=data.parentName||'';
+      document.getElementById('dob').value=data.dob?data.dob.split('T')[0]:'';
+      document.getElementById('gender').value=data.gender||'Male';
+      document.getElementById('address').value=data.address||'';
+      document.getElementById('voterId').value=appId;
+      generateCard();
+      alert('Application found! Card generated.');
+    }else{
+      alert('Application not found');
+    }
+  }catch(error){
+    alert('Error fetching application: '+error.message);
+  }
+}
+
+function generateCard(){
+  document.getElementById('namePreview').textContent=document.getElementById('name').value||'-';
+  document.getElementById('relationPreview').textContent=document.getElementById('relation').value||'-';
+  document.getElementById('dobPreview').textContent=document.getElementById('dob').value||'-';
+  document.getElementById('genderPreview').textContent=document.getElementById('gender').value||'-';
+  document.getElementById('addressPreview').textContent=document.getElementById('address').value||'-';
+  document.getElementById('voterIdPreview').textContent=document.getElementById('voterId').value.toUpperCase()||'ABC1234567';
+  
+  const photoFile=document.getElementById('photo').files[0];
+  if(photoFile){
+    const reader=new FileReader();
+    reader.onload=function(e){
+      document.getElementById('photoPreview').innerHTML='<img src="'+e.target.result+'">';
+    };
+    reader.readAsDataURL(photoFile);
+  }
+}
+
+function downloadCard(){
+  const element=document.getElementById('cardPreview');
+  const opt={
+    margin:10,
+    filename:'voter-id-demo-card.pdf',
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+  };
+  html2pdf().set(opt).from(element).save();
+}
+</script>
+</body>
+</html>

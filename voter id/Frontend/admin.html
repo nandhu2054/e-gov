@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard - Voter Applications</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    font-family:Segoe UI, Arial;
+}
+body{
+    margin:0;
+    background:#f4f6f9;
+}
+
+/* HEADER */
+header{
+    background:#0a3d62;
+    color:white;
+    padding:18px;
+    text-align:center;
+}
+
+/* TABS */
+.tabs{
+    display:flex;
+    gap:0;
+    margin:20px auto;
+    max-width:1100px;
+    border-bottom:2px solid #ddd;
+}
+
+.tab-button{
+    padding:12px 30px;
+    border:none;
+    background:transparent;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:600;
+    color:#666;
+    border-bottom:3px solid transparent;
+    transition:.3s;
+}
+
+.tab-button.active{
+    color:#1e3799;
+    border-bottom-color:#1e3799;
+}
+
+.tab-button:hover{
+    color:#1e3799;
+}
+
+/* TABLE */
+table{
+    width:95%;
+    margin:30px auto;
+    border-collapse:collapse;
+    background:white;
+    box-shadow:0 8px 20px rgba(0,0,0,.1);
+}
+
+th,td{
+    padding:12px;
+    border:1px solid #ddd;
+    text-align:center;
+    font-size:14px;
+}
+
+th{
+    background:#1e3799;
+    color:white;
+}
+
+/* STATUS */
+select{
+    padding:6px;
+    border-radius:4px;
+    border:1px solid #ccc;
+}
+
+/* BUTTON */
+button{
+    padding:6px 14px;
+    border:none;
+    background:#1e3799;
+    color:white;
+    cursor:pointer;
+    border-radius:4px;
+}
+
+button:hover{
+    background:#0c2461;
+}
+
+a{
+    color:#1e3799;
+    text-decoration:none;
+}
+
+.tab-content{
+    display:none;
+}
+
+.tab-content.active{
+    display:block;
+}
+
+/* FOOTER */
+footer{
+    margin-top:40px;
+    background:#0a3d62;
+    color:white;
+    text-align:center;
+    padding:12px;
+    font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🛠 Admin Dashboard – Voter Services</h2>
+<p>Election Commission of India</p>
+</header>
+
+<div class="tabs">
+<button class="tab-button active" onclick="switchTab('applications')">📝 Applications</button>
+<button class="tab-button" onclick="switchTab('updates')">✏️ Updates</button>
+</div>
+
+<!-- APPLICATIONS TAB -->
+<div id="applications" class="tab-content active">
+<table>
+<thead>
+<tr>
+<th>Application ID</th>
+<th>Name</th>
+<th>Mobile</th>
+<th>District</th>
+<th>Aadhaar</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="applicationsTable"></tbody>
+</table>
+</div>
+
+<!-- UPDATES TAB -->
+<div id="updates" class="tab-content">
+<table>
+<thead>
+<tr>
+<th>Application ID</th>
+<th>Voter ID</th>
+<th>Update Type</th>
+<th>Old Value</th>
+<th>New Value</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="updatesTable"></tbody>
+</table>
+</div>
+
+<footer>
+© Election Commission of India | Admin Panel
+</footer>
+
+<script>
+const API = "http://localhost:4000";
+
+function switchTab(tab){
+    document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab-button").forEach(b => b.classList.remove("active"));
+    
+    document.getElementById(tab).classList.add("active");
+    event.target.classList.add("active");
+    
+    if(tab === "applications") loadApplications();
+    else loadUpdates();
+}
+
+async function loadApplications(){
+    try{
+        const res = await fetch(API + "/api/admin/applications");
+        const data = await res.json();
+
+        let rows = "";
+        data.forEach(app => {
+            rows += `
+            <tr>
+                <td><strong>${app.applicationId}</strong></td>
+                <td>${app.name}</td>
+                <td>${app.mobile}</td>
+                <td>${app.district}</td>
+                <td>
+                    ${app.aadhaarPath 
+                        ? `<a href="${API}/${app.aadhaarPath}" target="_blank">View</a>` 
+                        : "N/A"}
+                </td>
+                <td>
+                    <select id="status-${app._id}">
+                        <option ${app.status==="Pending"?"selected":""}>Pending</option>
+                        <option ${app.status==="Approved"?"selected":""}>Approved</option>
+                        <option ${app.status==="Rejected"?"selected":""}>Rejected</option>
+                    </select>
+                </td>
+                <td>
+                    <button onclick="updateApplicationStatus('${app._id}')">Update</button>
+                </td>
+            </tr>
+            `;
+        });
+
+        document.getElementById("applicationsTable").innerHTML = rows;
+    }catch(err){
+        alert("Error loading applications");
+        console.error(err);
+    }
+}
+
+async function loadUpdates(){
+    try{
+        const res = await fetch(API + "/api/admin/updates");
+        const data = await res.json();
+
+        let rows = "";
+        data.forEach(update => {
+            rows += `
+            <tr>
+                <td>${update.applicationId}</td>
+                <td>${update.voterId}</td>
+                <td>${update.updateType}</td>
+                <td>${update.oldValue}</td>
+                <td>${update.newValue}</td>
+                <td>
+                    <select id="ustatus-${update._id}">
+                        <option ${update.status==="Pending"?"selected":""}>Pending</option>
+                        <option ${update.status==="Approved"?"selected":""}>Approved</option>
+                        <option ${update.status==="Rejected"?"selected":""}>Rejected</option>
+                    </select>
+                </td>
+                <td>
+                    <button onclick="updateUpdateStatus('${update._id}')">Update</button>
+                </td>
+            </tr>
+            `;
+        });
+
+        document.getElementById("updatesTable").innerHTML = rows;
+    }catch(err){
+        alert("Error loading updates");
+        console.error(err);
+    }
+}
+
+async function updateApplicationStatus(id){
+    const status = document.getElementById("status-"+id).value;
+
+    const res = await fetch(API + "/api/admin/status/" + id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+    });
+
+    if(res.ok){
+        alert("Status updated successfully");
+        loadApplications();
+    }else{
+        alert("Error updating status");
+    }
+}
+
+async function updateUpdateStatus(id){
+    const status = document.getElementById("ustatus-"+id).value;
+
+    const res = await fetch(API + "/api/admin/update-status/" + id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+    });
+
+    if(res.ok){
+        alert("Status updated successfully");
+        loadUpdates();
+    }else{
+        alert("Error updating status");
+    }
+}
+
+loadApplications();
+</script>
+
+</body>
+</html>

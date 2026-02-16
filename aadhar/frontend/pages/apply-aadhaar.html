@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apply for Aadhaar | UIDAI</title>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+
+<body>
+
+  <!-- ================= NAVBAR ================= -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="logo">
+        <img src="logo.jpg" alt="UIDAI Logo" />
+        <span>Unique Identification Authority of India</span>
+      </div>
+
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ================= APPLY AADHAAR FORM ================= -->
+  <section class="services">
+    <div class="container">
+      <h2>Apply for Aadhaar</h2>
+
+      <div class="modal-content" style="max-width: 600px; margin: auto;">
+        <form id="aadhaarForm" novalidate>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName">First Name</label>
+              <input type="text" id="firstName" required />
+            </div>
+
+            <div class="form-group">
+              <label for="lastName">Last Name</label>
+              <input type="text" id="lastName" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="fatherName">Father's Name</label>
+            <input type="text" id="fatherName" required />
+          </div>
+
+          <div class="form-group">
+            <label for="dob">Date of Birth</label>
+            <input type="date" id="dob" required />
+          </div>
+
+          <div class="form-group">
+            <label for="gender">Gender</label>
+            <select id="gender" required>
+              <option value="">Select</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Mobile Number</label>
+            <input type="tel" id="phone" pattern="[0-9]{10}" required />
+          </div>
+
+          <div class="form-group">
+            <label for="address">Address</label>
+            <textarea id="address" rows="3" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="document">Upload Proof (PDF/Image)</label>
+            <input type="file" id="document" accept=".pdf,.jpg,.png" required />
+          </div>
+
+          <div class="form-group">
+            <label for="photo">Upload Photo</label>
+            <input type="file" id="photo" accept=".jpg,.jpeg,.png" required />
+          </div>
+
+          <button type="submit" class="btn-primary" style="width: 100%;">
+            Submit Application
+          </button>
+
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Unique Identification Authority of India. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Universal Form Prefill Script -->
+  <script src="../../form-prefill.js"></script>
+  
+  <!-- ================= SCRIPT ================= -->
+  <script>
+    // AI Agent Integration with File Upload
+    async function loadAIAgentData() {
+        const aiData = localStorage.getItem('aiAgentData');
+        if (aiData) {
+            try {
+                const formData = JSON.parse(aiData);
+                console.log('AI Agent Data:', formData);
+                
+                if (formData.service === 'aadhaar') {
+                    if (formData.firstName) document.getElementById('firstName').value = formData.firstName;
+                    if (formData.lastName) document.getElementById('lastName').value = formData.lastName;
+                    if (formData.fatherName) document.getElementById('fatherName').value = formData.fatherName;
+                    if (formData.dob) document.getElementById('dob').value = formData.dob;
+                    if (formData.gender) document.getElementById('gender').value = formData.gender;
+                    if (formData.phone) document.getElementById('phone').value = formData.phone;
+                    if (formData.address) document.getElementById('address').value = formData.address;
+                    
+                    // Handle file upload if document was uploaded in AI
+                    if (formData.uploadedFile) {
+                        await handleFileUpload(formData.uploadedFile);
+                    }
+                    
+                    setTimeout(() => {
+                        if (confirm('All fields are filled. Submit the form?')) {
+                            document.getElementById('aadhaarForm').dispatchEvent(new Event('submit'));
+                        }
+                    }, 2000);
+                }
+                localStorage.removeItem('aiAgentData');
+            } catch (error) {
+                console.error('Error loading AI Agent data:', error);
+            }
+        }
+    }
+
+    async function handleFileUpload(uploadedFile) {
+        try {
+            const fileInput = document.getElementById('document');
+            if (!fileInput || !uploadedFile) return;
+
+            // Get the file from AI agent server
+            const response = await fetch(`http://127.0.0.1:8000/uploads/${uploadedFile.filename}`);
+            if (!response.ok) return;
+
+            const blob = await response.blob();
+            const file = new File([blob], uploadedFile.filename, { type: blob.type });
+
+            // Create a new FileList with the file
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            fileInput.files = dataTransfer.files;
+
+            // Trigger change event
+            fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+            
+            // Visual indication
+            fileInput.style.backgroundColor = '#e8f5e8';
+            
+            console.log('File uploaded to Aadhaar form:', uploadedFile.filename);
+        } catch (error) {
+            console.error('Error uploading file to Aadhaar form:', error);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadAIAgentData();
+    });
+
+    document.getElementById("aadhaarForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const formData = new FormData();
+      formData.append('firstName', document.getElementById('firstName').value.trim());
+      formData.append('lastName', document.getElementById('lastName').value.trim());
+      formData.append('fatherName', document.getElementById('fatherName').value.trim());
+      formData.append('dob', document.getElementById('dob').value);
+      formData.append('gender', document.getElementById('gender').value);
+      formData.append('phone', document.getElementById('phone').value.trim());
+      formData.append('address', document.getElementById('address').value.trim());
+      
+      const documentFile = document.getElementById('document').files[0];
+      if (documentFile) {
+        formData.append('document', documentFile);
+      }
+      
+      const photoFile = document.getElementById('photo').files[0];
+      if (photoFile) {
+        formData.append('photo', photoFile);
+      }
+
+      try {
+        const res = await fetch('http://localhost:3000/api/aadhaar/apply', {
+          method: 'POST',
+          body: formData
+        });
+
+        let data;
+        try {
+          data = await res.json();
+        } catch (e) {
+          data = { message: await res.text() };
+        }
+
+        if (res.ok) {
+          const enrollmentId = data.enrollmentId || data.enrollment;
+          alert(`Application submitted successfully!\nEnrollment ID: ${enrollmentId}\n\nYour application is under processing. Once approved by admin, you can download your card.`);
+          this.reset();
+        } else {
+          alert(`Failed to submit application: ${data.message || 'server error'}`);
+          console.error('Apply failed:', res.status, data);
+        }
+      } catch (err) {
+        alert(`Error connecting to server: ${err.message || err}`);
+        console.error('Apply error:', err);
+      }
+    });
+  </script>
+
+</body>
+</html>

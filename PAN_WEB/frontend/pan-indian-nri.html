@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PAN Card for Indian Citizen / NRI</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  margin:0;
+  background:#f5f7ff;
+}
+
+.header{
+  background:#2b2a6a;
+  color:white;
+  padding:15px;
+  text-align:center;
+  font-size:22px;
+}
+
+.box{
+  width:850px;
+  margin:40px auto;
+  background:white;
+  padding:30px;
+  border-radius:10px;
+  box-shadow:0 0 10px #ccc;
+}
+
+.row{
+  display:flex;
+  margin-bottom:15px;
+  align-items:center;
+}
+
+.row label{
+  width:300px;
+  font-size:14px;
+}
+
+.row input, .row select{
+  width:400px;
+  padding:8px;
+  border:1px solid #aaa;
+  border-radius:4px;
+}
+
+.btns{
+  text-align:center;
+  margin-top:25px;
+}
+
+.btn{
+  padding:10px 30px;
+  background:#4b49a6;
+  color:white;
+  border:none;
+  border-radius:6px;
+  font-size:15px;
+  cursor:pointer;
+}
+
+.back{
+  display:block;
+  text-align:center;
+  margin-top:20px;
+  font-weight:bold;
+  text-decoration:none;
+  color:#333;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  PAN Card for Indian Citizen / NRI (Form 49A)
+</div>
+
+<div class="box">
+
+<form id="panForm">
+
+  <div class="row">
+    <label>Applicant Name *</label>
+    <input type="text" id="name" required>
+  </div>
+
+  <div class="row">
+    <label>Father's Name *</label>
+    <input type="text" id="fatherName" required>
+  </div>
+
+  <div class="row">
+    <label>Date of Birth *</label>
+    <input type="date" id="dob" required>
+  </div>
+
+  <div class="row">
+    <label>Citizenship Type *</label>
+    <select id="citizenship" required>
+      <option value="">Select</option>
+      <option value="Indian" selected>Indian</option>
+      <option value="NRI">NRI</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <label>Mobile Number *</label>
+    <input type="text" id="mobile" required>
+  </div>
+
+  <div class="row">
+    <label>Email ID *</label>
+    <input type="email" id="email" required>
+  </div>
+
+  <div class="row">
+    <label>Communication Address *</label>
+    <input type="text" id="address" required>
+  </div>
+
+  <div class="row">
+    <label>Supporting Documents (PDF/JPG/PNG)</label>
+    <input type="file" id="documents" accept=".pdf,.jpg,.jpeg,.png" multiple>
+  </div>
+
+  <div class="btns">
+    <button type="submit" class="btn">Submit Application</button>
+  </div>
+
+</form>
+
+</div>
+
+<a href="index1.html" class="back">← Back to Home</a>
+
+<script>
+// AI Agent Integration
+async function loadAIAgentData() {
+    const aiData = localStorage.getItem('aiAgentData');
+    if (aiData) {
+        try {
+            const formData = JSON.parse(aiData);
+            console.log('AI Agent Data:', formData); // Debug log
+            
+            if (formData.service === 'pan') {
+                if (formData.name) document.getElementById('name').value = formData.name;
+                if (formData.fatherName) document.getElementById('fatherName').value = formData.fatherName;
+                if (formData.dob) document.getElementById('dob').value = formData.dob;
+                if (formData.citizenship && formData.citizenship !== '') document.getElementById('citizenship').value = formData.citizenship;
+                if (formData.mobile) document.getElementById('mobile').value = formData.mobile;
+                if (formData.email) document.getElementById('email').value = formData.email;
+                if (formData.address) document.getElementById('address').value = formData.address;
+                
+                // Handle file upload if document was uploaded in AI
+                if (formData.uploadedFile) {
+                    await handleFileUpload(formData.uploadedFile);
+                }
+                
+                // Auto-submit after 2 seconds
+                setTimeout(() => {
+                    if (confirm('All fields are filled. Submit the form?')) {
+                        document.getElementById('panForm').dispatchEvent(new Event('submit'));
+                    }
+                }, 2000);
+            }
+            localStorage.removeItem('aiAgentData');
+        } catch (error) {
+            console.error('Error loading AI Agent data:', error);
+        }
+    }
+}
+
+async function handleFileUpload(uploadedFile) {
+    try {
+        const fileInput = document.getElementById('documents');
+        if (!fileInput || !uploadedFile) return;
+
+        // Get the file from AI agent server
+        const response = await fetch(`http://127.0.0.1:8000/uploads/${uploadedFile.filename}`);
+        if (!response.ok) return;
+
+        const blob = await response.blob();
+        const file = new File([blob], uploadedFile.filename, { type: blob.type });
+
+        // Create a new FileList with the file
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        fileInput.files = dataTransfer.files;
+
+        // Trigger change event
+        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+        
+        // Visual indication
+        fileInput.style.backgroundColor = '#e8f5e8';
+        
+        console.log('File uploaded to PAN form:', uploadedFile.filename);
+    } catch (error) {
+        console.error('Error uploading file to PAN form:', error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadAIAgentData();
+});
+
+document.getElementById("panForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+
+  const formData = new FormData();
+  formData.append('applicantName', document.getElementById("name").value);
+  formData.append('fatherName', document.getElementById("fatherName").value);
+  formData.append('dob', document.getElementById("dob").value);
+  formData.append('citizenship', document.getElementById("citizenship").value);
+  formData.append('mobile', document.getElementById("mobile").value);
+  formData.append('email', document.getElementById("email").value);
+  formData.append('address', document.getElementById("address").value);
+  
+  const documentFiles = document.getElementById("documents").files;
+  for (let i = 0; i < documentFiles.length; i++) {
+    formData.append('documents', documentFiles[i]);
+  }
+
+  try {
+    const response = await fetch("http://localhost:5000/api/pan/apply", {
+      method: "POST",
+      body: formData
+    });
+
+    const result = await response.json();
+
+    alert(
+      "✅ Application Submitted Successfully!\n\n" +
+      "Application ID: " + result.applicationId +
+      "\n\nPlease save this ID for tracking your PAN application."
+    );
+
+    document.getElementById("panForm").reset();
+
+  } catch (error) {
+    alert("❌ Error connecting to server");
+  }
+});
+</script>
+
+</body>
+</html>
